@@ -44,7 +44,7 @@ export const experience: Role[] = [
     title: 'Software Developer',
     company: 'Kreatoors.ai',
     href: 'https://kreatoors.ai/',
-    period: 'Feb 2025 - May 2025',
+    period: 'Feb 2024 - May 2025',
     points: [
       'Built frontend product experiences for an AI-enhanced employee advocacy, personal branding and corporate influencing platform.',
       'Developed React interfaces and Zustand state flows for content generation, campaign workflows and user-facing product surfaces.',
@@ -55,7 +55,7 @@ export const experience: Role[] = [
     title: 'Frontend Developer',
     company: 'ICOWEB Agency',
     href: 'https://icowebagency.com/',
-    period: 'Sep 2023 - Feb 2024',
+    period: 'Aug 2023 - Dec 2023',
     points: [
       'Built, styled and shipped production interfaces across multiple agency projects in e-commerce, SaaS and health.',
       'Collaborated with backend and design teams to deliver responsive, cross-browser product experiences under active client timelines.',
@@ -88,7 +88,7 @@ export const experience: Role[] = [
     title: 'Contributing Technical Writer',
     company: 'OpenReplay Blog',
     href: 'https://openreplay.com/',
-    period: 'Nov 2022 - Present',
+    period: 'Jan 2022 - Present',
     points: [
       'Published 15+ articles on frontend performance, accessibility and emerging JavaScript frameworks, reaching 10,000+ developers monthly.',
       'Delivered every article on deadline with zero revision requests.',
@@ -99,7 +99,7 @@ export const experience: Role[] = [
     title: 'Frontend Engineer',
     company: 'Daabo Inc',
     href: 'https://www.getdaabo.com.ng/',
-    period: 'Jul 2022 - Jun 2023',
+    period: 'Oct 2021 - Jun 2023',
     points: [
       'Built frontend systems with Next.js and Redux Toolkit for Daabo, an AI-powered device lifecycle management platform.',
       'Shipped interfaces for device verification, real-time monitoring, fraud prevention, smart claims handling and end-of-life service workflows.',
