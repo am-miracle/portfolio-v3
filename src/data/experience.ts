@@ -111,7 +111,7 @@ export const experience: Role[] = [
 export const skills = {
   Frontend: ['React', 'Next.js', 'Astro', 'TypeScript', 'Tailwind CSS', 'Redux Toolkit', 'Zustand'],
   Backend: ['Go', 'Rust', 'Node.js', 'Express', 'Axum', 'REST APIs', 'Authentication'],
-  Mobile: ['Swift', 'iOS development', 'Mobile UI', 'App architecture'],
+  Mobile: ['React Native (Expo)', 'Native modules', 'Swift', 'iOS development', 'Mobile UI', 'App architecture'],
   Data: ['PostgreSQL', 'MongoDB', 'Sequelize', 'Caching', 'Background sync', 'Service workers'],
   Tools: ['Git', 'Docusaurus', 'Hygraph', 'Netlify', 'Vercel', 'Technical writing'],
 } as const;
