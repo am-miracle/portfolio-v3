@@ -183,8 +183,9 @@ export function supportsWebGL() {
 
 export function createPortrait(container: HTMLElement, opts: Options): PortraitHandle {
   const isSmall = window.matchMedia('(max-width: 767px)').matches;
-  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isSmall ? 1.75 : 2));
+  // Software-rendered WebGL blocks the main thread every frame; let it throw so the hero keeps the static image.
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
   renderer.domElement.className = 'absolute inset-0 size-full';
@@ -247,9 +248,13 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
 
   const io = new IntersectionObserver(([entry]) => {
     state.visible = !!entry?.isIntersecting;
-    if (state.visible && !state.raf) loop();
+    if (state.visible && !document.hidden && !state.raf) loop();
   });
   io.observe(container);
+  const onVisibility = () => {
+    if (!document.hidden && state.visible && !state.raf) loop();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
 
   const onPointer = (e: PointerEvent) => {
     const r = container.getBoundingClientRect();
@@ -260,10 +265,15 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
 
   const loader = new TextureLoader();
   Promise.all([loadTexture(loader, opts.color), loadTexture(loader, opts.depth)])
-    .then(([map, depth]) => {
-      if (state.destroyed) return;
+    .then(async ([map, depth]) => {
+      if (state.destroyed) {
+        map.dispose();
+        depth.dispose();
+        return;
+      }
       map.colorSpace = SRGBColorSpace;
-      map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      map.minFilter = LinearFilter;
+      map.generateMipmaps = false;
       depth.minFilter = depth.magFilter = LinearFilter;
       depth.generateMipmaps = false;
       uniforms.uMap.value = map;
@@ -273,7 +283,7 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
       uniforms.uTexel.value.set(1 / (depth.image as HTMLImageElement).width, 1 / (depth.image as HTMLImageElement).height);
 
       const w = state.aspect * 2;
-      const meshGeo = new PlaneGeometry(w, 2, isSmall ? 130 : 210, isSmall ? 190 : 306);
+      const meshGeo = new PlaneGeometry(w, 2, 96, 140);
       meshGeo.setAttribute('aRandom', randomAttribute(meshGeo.attributes.position!.count));
       mesh = new Mesh(
         meshGeo,
@@ -286,7 +296,7 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
         }),
       );
 
-      const ptsGeo = new PlaneGeometry(w, 2, isSmall ? 100 : 170, isSmall ? 146 : 248);
+      const ptsGeo = new PlaneGeometry(w, 2, 96, 140);
       ptsGeo.setAttribute('aRandom', randomAttribute(ptsGeo.attributes.position!.count));
       points = new Points(
         ptsGeo,
@@ -302,6 +312,19 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
 
       group.add(mesh, points);
       resize();
+      // Decode and upload each texture in its own task instead of stalling the first render.
+      await (map.image as HTMLImageElement).decode();
+      if (state.destroyed) return;
+      renderer.initTexture(map);
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      if (state.destroyed) return;
+      await (depth.image as HTMLImageElement).decode();
+      if (state.destroyed) return;
+      renderer.initTexture(depth);
+      await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      if (state.destroyed) return;
+      await renderer.compileAsync(scene, camera);
+      if (state.destroyed) return;
       state.ready = true;
       if (wantIntro) introStart = performance.now();
       opts.onReady?.();
@@ -311,12 +334,17 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
   const start = performance.now();
   let introStart = -1;
   let wantIntro = false;
+  let lastFrame = 0;
 
   const loop = () => {
     state.raf = 0;
-    if (state.destroyed || !state.visible) return;
+    if (state.destroyed || !state.visible || document.hidden) return;
     state.raf = requestAnimationFrame(loop);
-    const t = (performance.now() - start) / 1000;
+    const now = performance.now();
+    if (now - lastFrame < 1000 / 30) return;
+    const elapsed = lastFrame ? now - lastFrame : 1000 / 30;
+    lastFrame = now;
+    const t = (now - start) / 1000;
     uniforms.uTime.value = t;
 
     // intro choreography: particles converge (0→2.2s), then the skin scans in (1.7→3.4s)
@@ -331,7 +359,7 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
 
     // follow the pointer with easing + a lazy idle sway
     const sway = opts.reducedMotion ? 0 : Math.sin(t * 0.5) * 0.12;
-    state.smooth.lerp(state.mouse, 0.06);
+    state.smooth.lerp(state.mouse, 1 - Math.pow(0.94, elapsed / (1000 / 60)));
     group.rotation.y = state.smooth.x * 0.42 + sway;
     group.rotation.x = -state.smooth.y * 0.14;
     group.position.y = opts.reducedMotion ? 0 : Math.sin(t * 0.9) * 0.015;
@@ -355,6 +383,7 @@ export function createPortrait(container: HTMLElement, opts: Options): PortraitH
       cancelAnimationFrame(state.raf);
       ro.disconnect();
       io.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pointermove', onPointer);
       mesh?.geometry.dispose();
       mesh?.material.dispose();

@@ -7,11 +7,11 @@ export default defineConfig({
   site: 'https://judemiracle.com',
   trailingSlash: 'ignore',
   prefetch: false,
+  image: {
+    remotePatterns: [{ protocol: 'https', hostname: '**.graphassets.com' }],
+  },
   integrations: [sitemap()],
   vite: {
     plugins: [tailwindcss()],
-    build: {
-      cssMinify: false,
-    },
   },
 });

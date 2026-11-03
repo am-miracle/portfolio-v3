@@ -8,6 +8,9 @@ import { projects } from '@/data/projects';
 import { experience } from '@/data/experience';
 import { externalArticles } from '@/data/articles';
 import { getPosts, formatDate } from '@/lib/hygraph';
+import { previewImage } from '@/lib/images';
+import portraitTexture from '@/assets/model/portrait.webp';
+import portraitDepth from '@/assets/model/depth.png';
 
 const featured = projects.filter((p) => p.featured);
 const current = experience.filter((r) => r.period.endsWith('Present')).slice(0, 1);
@@ -36,6 +39,7 @@ const writing = [
   })),
   ...externalArticles.map((a) => ({ title: a.title, meta: a.publication, href: a.href, image: a.image, external: true })),
 ].slice(0, 5);
+const previews = await Promise.all(writing.map((w) => previewImage(w.image)));
 ---
 
 <Base>
@@ -57,11 +61,11 @@ const writing = [
         <div
           class="relative mx-auto aspect-958/1400 h-auto max-h-[72svh] w-full mask-[linear-gradient(to_bottom,#000_82%,transparent)] lg:h-[min(62svh,720px)] lg:w-auto"
           data-portrait
-          data-color="/model/portrait.webp"
-          data-depth="/model/depth.png"
+          data-color={portraitTexture.src}
+          data-depth={portraitDepth.src}
           data-cursor="Move me"
         >
-          <img src="/images/portrait-sm.webp" alt="Portrait of Miracle Jude" class="absolute inset-0 size-full object-contain" fetchpriority="high" />
+          <img src="/images/portrait-sm.webp" alt="Portrait of Miracle Jude" width="479" height="700" class="absolute inset-0 size-full object-contain" fetchpriority="high" />
         </div>
         <div class="pointer-events-none absolute bottom-[-2%] left-1/2 h-10 w-3/4 -translate-x-1/2 rounded-[50%] bg-slate-950/60 blur-2xl" aria-hidden="true"></div>
         <span class="chip absolute top-[12%] -left-1 rotate-[-8deg] bg-acid text-ink sm:left-2 lg:-left-6" data-reveal>5+ yrs shipping</span>
@@ -225,7 +229,7 @@ const writing = [
                 target={w.external ? '_blank' : undefined}
                 rel={w.external ? 'noopener' : undefined}
                 class="group grid grid-cols-[2.5rem_1fr_auto] items-center gap-4 py-7 transition-[padding,background-color] duration-500 hover:bg-acid hover:px-4 hover:text-ink sm:grid-cols-[4rem_1fr_12rem_auto] sm:py-9"
-                data-hover-src={w.image}
+                data-hover-src={previews[i]}
                 data-cursor="Read"
               >
                 <span class="font-mono text-sm opacity-50">{String(i + 1).padStart(2, '0')}</span>
@@ -238,7 +242,7 @@ const writing = [
         }
       </ul>
       <div class="pointer-events-none invisible absolute top-0 left-0 z-20 -translate-x-1/2 -translate-y-1/2 opacity-0" data-hover-float aria-hidden="true">
-        <img src={writing[0]?.image} alt="" class="aspect-4/3 w-72 border-2 border-ink object-cover shadow-(--shadow-brutal)" />
+        <img alt="" width="288" height="216" decoding="async" class="aspect-4/3 w-72 border-2 border-ink object-cover shadow-(--shadow-brutal)" />
       </div>
     </div>
   </section>

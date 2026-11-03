@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: string;
+  class?: string;
+  sizes?: string;
+}
+
+const { src, class: className, sizes = '(min-width: 768px) 33vw, 100vw' } = Astro.props;
+---
+
+<Image
+  src={src}
+  inferSize
+  alt=""
+  widths={[400, 640, 960, 1280]}
+  sizes={sizes}
+  format="webp"
+  quality={75}
+  loading="lazy"
+  decoding="async"
+  class={className}
+/>

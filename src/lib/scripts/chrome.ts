@@ -270,39 +270,42 @@ export function initClock() {
   clockTimer = window.setInterval(tick, 15_000);
 }
 
-export function updateNav(animate = true) {
-  const path = location.pathname.replace(/\/$/, '') || '/';
-  const links = $$<HTMLAnchorElement>('[data-nav-link]');
-  const indicator = $('[data-nav-indicator]');
-  let current: HTMLAnchorElement | undefined;
-  links.forEach((a) => {
-    const href = a.getAttribute('href')!;
-    const on = path === href || path.startsWith(href + '/');
-    a.toggleAttribute('aria-current', on);
-    a.classList.toggle('!text-paper', on);
-    if (on) current = a;
-  });
-  if (!indicator) return;
-  if (!current) {
-    gsap.to(indicator, { width: 0, duration: animate ? 0.5 : 0 });
-    return;
-  }
-  const list = indicator.parentElement!.getBoundingClientRect();
-  const r = current.getBoundingClientRect();
-  gsap.to(indicator, { x: r.left - list.left + 16, width: r.width - 32, duration: animate ? 0.9 : 0, ease: 'expo.inOut' });
-}
-
 export function initScrollProgress() {
   const bar = $('[data-scroll-progress]');
   const pct = $('[data-scroll-percent]');
   if (!bar || bar.dataset.ready) return;
   bar.dataset.ready = '1';
   const setBar = gsap.quickSetter(bar, 'scaleY');
+  let max = 0;
+  let frame = 0;
+  let lastPercent = -1;
   const update = () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    const p = max > 0 ? Math.min(scrollY / max, 1) : 0;
+    frame = 0;
+    // Lenis caches scroll and limit; reading scrollY here would force a layout after the ticker's style writes.
+    const lenis = getLenis();
+    const top = lenis ? lenis.scroll : scrollY;
+    const limit = lenis ? lenis.limit : max;
+    const p = limit > 0 ? Math.min(top / limit, 1) : 0;
     setBar(p);
-    if (pct) pct.textContent = String(Math.round(p * 100)).padStart(3, '0');
+    const percent = Math.round(p * 100);
+    if (pct && percent !== lastPercent) pct.textContent = String(percent).padStart(3, '0');
+    lastPercent = percent;
   };
-  gsap.ticker.add(update);
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  const measure = () => {
+    max = document.documentElement.scrollHeight - innerHeight;
+    schedule();
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', measure, { passive: true });
+  const observer = new ResizeObserver(measure);
+  const observePage = () => {
+    observer.disconnect();
+    // observe() delivers an initial callback after layout, so no synchronous measure here.
+    observer.observe(document.body);
+  };
+  document.addEventListener('astro:page-load', observePage);
+  observePage();
 }

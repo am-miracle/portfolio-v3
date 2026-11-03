@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { Project } from '@/data/projects';
 
 interface Props {
@@ -36,8 +37,12 @@ const tones = {
   </div>
 
   <a href={href} target="_blank" rel="noopener" class="relative block overflow-hidden border-b-2 border-ink bg-ink" data-cursor={project.live ? 'Visit' : 'Code'} tabindex="-1" aria-hidden="true">
-    <img
+    <Image
       src={project.image}
+      widths={[400, 640, 960, 1280]}
+      sizes="(min-width: 1024px) 40vw, 100vw"
+      format="webp"
+      quality={75}
       alt=""
       loading="lazy"
       decoding="async"

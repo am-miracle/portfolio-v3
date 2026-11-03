@@ -1,17 +1,13 @@
 import { gsap, ScrollTrigger, SplitText, reducedMotion } from './motion';
 import type { PortraitHandle } from './portrait';
 
-const canUseWebGL = () => {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2');
-  } catch {
-    return false;
-  }
-};
-
 const onIdle = (fn: () => void) => {
-  if ('requestIdleCallback' in window) window.requestIdleCallback(fn, { timeout: 2500 });
-  else globalThis.setTimeout(fn, 1200);
+  if ('requestIdleCallback' in window) {
+    const id = window.requestIdleCallback(fn, { timeout: 2500 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = globalThis.setTimeout(fn, 1200);
+  return () => globalThis.clearTimeout(id);
 };
 
 export function initHero(): { play: () => void; destroy: () => void } | null {
@@ -23,11 +19,13 @@ export function initHero(): { play: () => void; destroy: () => void } | null {
   let portrait: PortraitHandle | null = null;
   let destroyed = false;
   let played = false;
+  let cancelPortrait = () => {};
 
   const ctx = gsap.context(() => {});
 
-  if (stage && !reducedMotion && window.matchMedia('(min-width: 768px)').matches && canUseWebGL()) {
-    onIdle(() => {
+  if (stage && !reducedMotion && window.matchMedia('(min-width: 768px)').matches) {
+    cancelPortrait = onIdle(() => {
+      if (destroyed) return;
       import('./portrait').then(({ createPortrait }) => {
         if (destroyed) return;
         portrait = createPortrait(stage, {
@@ -48,7 +46,7 @@ export function initHero(): { play: () => void; destroy: () => void } | null {
             onUpdate: (st) => portrait?.setExplode(st.progress * 1.25),
           });
         });
-      });
+      }).catch((err) => console.warn('[portrait] unavailable', err));
     });
   }
 
@@ -91,6 +89,7 @@ export function initHero(): { play: () => void; destroy: () => void } | null {
     play,
     destroy() {
       destroyed = true;
+      cancelPortrait();
       portrait?.destroy();
       ctx.revert();
     },

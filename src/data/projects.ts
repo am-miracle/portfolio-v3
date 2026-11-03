@@ -1,9 +1,19 @@
+import type { ImageMetadata } from 'astro';
+import aims from '@/assets/projects/aims.webp';
+import greenore from '@/assets/projects/greenore.webp';
+import adsloty from '@/assets/projects/adsloty.webp';
+import settle from '@/assets/projects/settle.webp';
+import kreatoors from '@/assets/projects/kreatoors.webp';
+import meatvault from '@/assets/projects/meatvault.webp';
+import my_portfolio from '@/assets/projects/my-portfolio.webp';
+import drumkit from '@/assets/projects/drumkit.webp';
+
 export type ProjectCategory = 'product' | 'experiment';
 
 interface ProjectBase {
   title: string;
   summary: string;
-  image: string;
+  image: ImageMetadata;
   stack: string[];
   category: ProjectCategory;
   featured?: boolean;
@@ -17,7 +27,7 @@ export const projects: Project[] = [
     title: 'AIMS',
     summary:
       'A telehealth weight-loss platform that helps patients access doctor-guided GLP-1 treatment online, from consultation and scheduling to prescription fulfilment and ongoing support.',
-    image: '/images/aims.webp',
+    image: aims,
     stack: ['React', 'Express', 'TypeScript'],
     category: 'product',
     live: 'https://joinaims.com/',
@@ -27,7 +37,7 @@ export const projects: Project[] = [
     title: 'Greenore',
     summary:
       'B2B platform for sourcing and tracking raw ore with ESG compliance, supply-chain transparency and regulatory audit trails for major industry stakeholders.',
-    image: '/images/greenore.webp',
+    image: greenore,
     stack: ['Next.js', 'Tailwind', 'TypeScript', 'Shadcn UI'],
     category: 'product',
     live: 'https://www.greenore.ai/',
@@ -37,7 +47,7 @@ export const projects: Project[] = [
     title: 'Adsloty',
     summary:
       'A self-service marketplace that lets newsletter writers sell ad space like inventory and lets sponsors book it instantly, without emails or negotiation.',
-    image: '/images/adsloty.webp',
+    image: adsloty,
     stack: ['Rust', 'Axum', 'Next.js', 'TypeScript'],
     category: 'product',
     live: 'https://adsloty.vercel.app/',
@@ -47,7 +57,7 @@ export const projects: Project[] = [
     title: 'Settle',
     summary:
       'A PWA for tracking money owed to you or by you. It uses AI to send automated reminders so you get paid back without the awkward conversation.',
-    image: '/images/settle.webp',
+    image: settle,
     stack: ['Express', 'PostgreSQL', 'Sequelize', 'Next.js'],
     category: 'product',
     live: 'https://micro-debt-settler.vercel.app/',
@@ -56,7 +66,7 @@ export const projects: Project[] = [
   {
     title: 'Kreatoors',
     summary: 'AI-powered employee content creation platform. Built the AI generation workflows from idea to launch.',
-    image: '/images/kreatoors.webp',
+    image: kreatoors,
     stack: ['Next.js', 'Shadcn UI', 'TypeScript', 'Redux'],
     category: 'product',
     live: 'https://kreatoors.ai/platform',
@@ -64,7 +74,7 @@ export const projects: Project[] = [
   {
     title: 'MeatVault',
     summary: 'An e-commerce store for buying every kind of meat, based in Canada.',
-    image: '/images/meatvault.webp',
+    image: meatvault,
     stack: ['React', 'Chakra UI', 'Redux Toolkit', 'Headless CMS'],
     category: 'product',
     live: 'https://themeatvault.ca/',
@@ -72,7 +82,7 @@ export const projects: Project[] = [
   {
     title: 'Portfolio V2',
     summary: 'My portfolio project reflects my dedication to accessibility and performance, integrating inclusive design principles to create a seamless user experience.',
-    image: '/images/my-portfolio.webp',
+    image: my_portfolio,
     stack: ['HTML5', 'CSS', 'JavaScript'],
     category: 'experiment',
     source: 'https://github.com/am-miracle/Portfolio-V2',
@@ -80,7 +90,7 @@ export const projects: Project[] = [
   {
     title: 'DrumKit',
     summary: 'A keyboard-only drum machine.',
-    image: '/images/drumkit.webp',
+    image: drumkit,
     stack: ['HTML', 'CSS', 'JavaScript'],
     category: 'experiment',
     live: 'https://drumplaykit.netlify.app/',

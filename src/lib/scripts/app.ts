@@ -8,7 +8,6 @@ import {
   initCursor,
   initMenu,
   initClock,
-  updateNav,
   initScrollProgress,
 } from './chrome';
 
@@ -43,17 +42,17 @@ async function onPageLoad() {
 
   if (firstLoad) {
     firstLoad = false;
-    updateNav(false);
     await runPreloader();
-  } else {
-    updateNav(true);
   }
 
   const { effects, hero } = await loadPageScripts();
   if (loadId !== activeLoad) return;
   heroHandle = hero?.initHero() ?? null;
-  stopEffects = effects.initEffects();
   heroHandle?.play();
+  // Give input and rendering a turn between hero setup and the page's scroll effects.
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  if (loadId !== activeLoad) return;
+  stopEffects = effects.initEffects();
   ScrollTrigger.refresh();
 
   // honour #hash targets after a navigation, e.g. /#contact

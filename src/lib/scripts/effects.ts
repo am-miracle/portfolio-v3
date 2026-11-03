@@ -11,24 +11,37 @@ const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = doc
 ];
 
 // split headings into masked words that rise into place. Elements inside [data-hero] are left for the hero timeline
-function splitReveals() {
-  $$('[data-split]').forEach((el) => {
-    if (el.closest('[data-hero]')) return;
-    SplitText.create(el, {
-      type: 'lines,words',
-      linesClass: 'split-line',
-      wordsClass: 'split-word',
-      autoSplit: true,
-      onSplit: (self) =>
-        gsap.from(self.words, {
-          yPercent: 115,
-          rotate: 4,
-          stagger: 0.035,
-          duration: 1.2,
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        }),
+function splitReveals(): Cleanup {
+  const contexts: gsap.Context[] = [];
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(({ target: el, isIntersecting }) => {
+      if (!isIntersecting) return;
+      observer.unobserve(el);
+      contexts.push(gsap.context(() => {
+        SplitText.create(el, {
+          type: 'lines,words',
+          linesClass: 'split-line',
+          wordsClass: 'split-word',
+          autoSplit: true,
+          onSplit: (self) =>
+            gsap.from(self.words, {
+              yPercent: 115,
+              rotate: 4,
+              stagger: 0.035,
+              duration: 1.2,
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true },
+            }),
+        });
+      }));
     });
+  }, { rootMargin: '200px 0px' });
+  $$('[data-split]').forEach((el) => {
+    if (!el.closest('[data-hero]')) observer.observe(el);
   });
+  return () => {
+    observer.disconnect();
+    contexts.forEach((ctx) => ctx.revert());
+  };
 }
 
 function fadeReveals() {
@@ -95,19 +108,46 @@ function marquees(): Cleanup {
     );
   });
   if (!tweens.length) return () => {};
+  const visible = new Set<Element>();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const index = rows.indexOf(entry.target as HTMLElement);
+      if (entry.isIntersecting) visible.add(entry.target);
+      else visible.delete(entry.target);
+      tweens[index]?.paused(!entry.isIntersecting);
+    });
+  });
+  rows.forEach((row, i) => {
+    tweens[i]?.pause();
+    observer.observe(row);
+  });
+  const speedTo = tweens.map((t) => gsap.quickTo(t, 'timeScale', { duration: 0.4 }));
   let skew = 0;
+  let lastSpeed = 1;
+  let lastSkew = 0;
   const update = () => {
+    if (!visible.size || document.hidden) return;
     const v = getLenis()?.velocity ?? 0;
     const boost = 1 + Math.min(Math.abs(v) / 6, 5);
     const sign = v < -0.5 ? -1 : 1;
-    tweens.forEach((t) => {
-      gsap.to(t, { timeScale: boost * sign, duration: 0.4, overwrite: true });
-    });
+    const speed = boost * sign;
+    if (Math.abs(speed - lastSpeed) > 0.001) {
+      speedTo.forEach((setSpeed) => setSpeed(speed));
+      lastSpeed = speed;
+    }
     skew += (gsap.utils.clamp(-8, 8, v * 0.35) - skew) * 0.12;
-    rows.forEach((r) => (r.style.transform = `skewX(${-skew}deg)`));
+    if (Math.abs(skew - lastSkew) > 0.001) {
+      rows.forEach((r) => {
+        if (visible.has(r)) r.style.transform = `skewX(${-skew}deg)`;
+      });
+      lastSkew = skew;
+    }
   };
   gsap.ticker.add(update);
-  return () => gsap.ticker.remove(update);
+  return () => {
+    observer.disconnect();
+    gsap.ticker.remove(update);
+  };
 }
 
 /** Pinned horizontal track (desktop only). */
@@ -127,6 +167,8 @@ function horizontal() {
           start: 'top top',
           end: () => `+=${distance()}`,
           pin: true,
+          // Fixed pinning registers as a viewport-sized layout shift each time the pin engages; transforms don't count toward CLS.
+          pinType: 'transform',
           scrub: 0.8,
           invalidateOnRefresh: true,
           onUpdate: (st) => bar && gsap.set(bar, { scaleX: st.progress }),
@@ -377,7 +419,7 @@ export function initEffects(): Cleanup {
       gsap.set('[data-reveal]', { opacity: 1 });
       return;
     }
-    splitReveals();
+    cleanups.push(splitReveals());
     fadeReveals();
     parallax();
     scrubText();
