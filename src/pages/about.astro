@@ -38,9 +38,9 @@ const skillTones = ['bg-acid', 'bg-lilac', 'bg-sky', 'bg-flame'];
           I'm a software engineer who enjoys building products people can actually use.
         </p>
         <p data-reveal>
-          I work across the stack, with deeper knowledge in frontend engineering. I build accessible, responsive interfaces with React,
-          TypeScript and Next.js, and I care a lot about the small details that make a product feel clear, fast and reliable. I like working
-          where design and engineering meet.
+          I do a lot of frontend work, mostly with React, TypeScript and Next.js. I like taking a design and figuring out how it should
+          work on a small screen or when the connection is slow. I enjoy building the APIs behind those screens too, and I like working
+          on developer tools and infrastructure.
         </p>
         <p data-reveal>
           Right now, I'm a Software Engineer at <a href="https://www.linkedin.com/company/khoomi/posts/" target="_blank" rel="noopener" class="link-u text-acid">Khoomi</a>,
@@ -55,7 +55,7 @@ const skillTones = ['bg-acid', 'bg-lilac', 'bg-sky', 'bg-flame'];
           helps me slow down, understand what I'm doing and explain it in a useful way.
         </p>
         <p data-reveal>
-          In my spare time, I like playing football, watching my favorite team play and staying consistent at the gym.
+          In my spare time, I like playing football and basketball, watching my favorite team play and staying consistent at the gym.
         </p>
         <div class="flex flex-wrap gap-4 pt-4" data-reveal>
           <a href={site.cv} target="_blank" rel="noopener" class="btn" data-magnetic data-cursor="CV">Download CV ↗</a>
@@ -70,8 +70,28 @@ const skillTones = ['bg-acid', 'bg-lilac', 'bg-sky', 'bg-flame'];
     class="rotate-[-1.5deg] border-y-2 border-ink bg-lilac py-4 text-3xl font-bold tracking-tight text-ink shadow-(--shadow-brutal) sm:text-5xl"
   /> -->
 
+  <section class="container-x">
+    <SectionHead index="02" label="Toolbox" title="What's in the" accent="toolbox." class="mb-14 lg:mb-20" />
+    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+      {
+        Object.entries(skills).map(([group, items], i) => (
+          <div class="card flex flex-col bg-slate-700" data-reveal data-tilt>
+            <p class:list={['border-b-2 border-ink px-5 py-3 font-mono text-sm font-bold text-ink', skillTones[i % skillTones.length]]}>{group}</p>
+            <ul class="flex flex-wrap gap-2 p-5">
+              {items.map((s) => (
+                <li class="border-2 border-ink bg-slate-900 px-3 py-1.5 text-sm font-medium transition-[translate,background-color,color] duration-300 hover:-translate-y-1 hover:bg-paper hover:text-ink">
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
   <section class="container-x py-24 lg:py-36">
-    <SectionHead index="02" label="Experience" title="Where I've" accent="shipped." class="mb-14 lg:mb-20">
+    <SectionHead index="03" label="Experience" title="Where I've" accent="shipped." class="mb-14 lg:mb-20">
       <p class="max-w-sm text-paper/60" data-reveal>Click any role to expand it. Numbers are real; I measured them.</p>
     </SectionHead>
 
@@ -120,25 +140,5 @@ const skillTones = ['bg-acid', 'bg-lilac', 'bg-sky', 'bg-flame'];
         ))
       }
     </ol>
-  </section>
-
-  <section class="container-x">
-    <SectionHead index="03" label="Toolbox" title="What's in the" accent="toolbox." class="mb-14 lg:mb-20" />
-    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-      {
-        Object.entries(skills).map(([group, items], i) => (
-          <div class="card flex flex-col bg-slate-700" data-reveal data-tilt>
-            <p class:list={['border-b-2 border-ink px-5 py-3 font-mono text-sm font-bold text-ink', skillTones[i]]}>{group}</p>
-            <ul class="flex flex-wrap gap-2 p-5">
-              {items.map((s) => (
-                <li class="border-2 border-ink bg-slate-900 px-3 py-1.5 text-sm font-medium transition-[translate,background-color,color] duration-300 hover:-translate-y-1 hover:bg-paper hover:text-ink">
-                  {s}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-    </div>
   </section>
 </Base>
